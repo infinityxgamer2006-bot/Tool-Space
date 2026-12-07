@@ -22,12 +22,47 @@ MAX_BYTES = 150 * 1024 * 1024
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".css": "text/css; charset=utf-8",
+        ".html": "text/html; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".mjs": "text/javascript; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".txt": "text/plain; charset=utf-8",
+        ".wasm": "application/wasm",
+        ".webmanifest": "application/manifest+json",
+        ".woff2": "font/woff2",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def log_message(self, format, *args):
         # A detached Windows preview has no reliable stderr stream.
         pass
+
+    def do_GET(self):
+        if self.path == "/healthz":
+            self._send_healthz(head_only=False)
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        if self.path == "/healthz":
+            self._send_healthz(head_only=True)
+            return
+        super().do_HEAD()
+
+    def _send_healthz(self, head_only):
+        body = b"ok\n"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
 
     def do_POST(self):
         if self.path != "/api/download":
@@ -65,7 +100,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         if self.path == "/api/download":
-            self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:19766")
+            origin = self.headers.get("Origin")
+            allowed_origin = os.environ.get("ALLOWED_ORIGIN")
+            if allowed_origin:
+                self.send_header("Access-Control-Allow-Origin", allowed_origin)
+            elif origin in {"http://127.0.0.1:19766", "http://localhost:19766"}:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Expose-Headers", "Content-Disposition")
         super().end_headers()
 
@@ -120,6 +161,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 19766
-    print(f"Toolspace helper available at http://127.0.0.1:{port}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    host = os.environ.get("HOST") or ("0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "19766"))
+    print(f"Toolspace helper available at http://{host}:{port}", flush=True)
+    ThreadingHTTPServer((host, port), Handler).serve_forever()

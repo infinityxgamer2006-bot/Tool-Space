@@ -1,0 +1,12 @@
+.git
+.gitignore
+.openai
+.playwright-cli
+.toolspace-rebuild
+__pycache__
+*.log
+DOWNLOAD_TOOLS.md
+update_download_tools.py
+Dockerfile
+.dockerignore
+render.yaml
