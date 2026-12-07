@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About | Toolspace</title>
+  <meta name="description" content="How Toolspace works: 548+ client-side utilities running in your browser with zero file uploads, plus an optional yt-dlp helper for supported media links.">
+  <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/toolspace-download.css?v=1">
+  <link rel="stylesheet" href="/toolspace-download-theme.css?v=2">
+  <style>
+    .ts-grid{display:grid;gap:16px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .ts-card{background:var(--download-surface);border:1px solid var(--download-line);border-radius:16px;padding:22px}
+    .ts-card h2{margin:0 0 8px;font-size:19px;letter-spacing:-.02em}
+    .ts-card p,.ts-prose p,.ts-prose li{margin:0;color:var(--download-muted);font-size:15px;line-height:1.6}
+    .ts-prose{margin-top:28px;display:grid;gap:16px}
+    .ts-prose ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+    .ts-stat{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:28px;font-weight:700;color:var(--download-accent);margin-bottom:6px}
+    code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+  </style>
+  <script>
+    const t=localStorage.getItem('everything-theme');
+    document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">▦</span> TOOLSPACE</a>
+    <a class="back" href="/">← All tools</a>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow">About Toolspace</p>
+    <h1>Practical utilities built to run on your device.</h1>
+    <p class="intro">Toolspace brings together 548+ everyday utilities across 12 categories—images, PDFs, CSV/JSON data, developer formatters, LaTeX, audio, and video—without accounts, upload queues, or tracking scripts.</p>
+
+    <section class="ts-grid" aria-label="Architecture summary">
+      <article class="ts-card">
+        <div class="ts-stat">548+</div>
+        <h2>Browser-first tools</h2>
+        <p>Image conversion, PDF editing, regex testing, ZIP inspection, and TeX compilation run locally via Canvas, Web Workers, and WebAssembly.</p>
+      </article>
+      <article class="ts-card">
+        <div class="ts-stat">0 KB</div>
+        <h2>Uploaded for core tools</h2>
+        <p>Client-side tools read files into local memory (<code>ArrayBuffer</code> / <code>Blob</code>) and save outputs directly from your browser tab.</p>
+      </article>
+      <article class="ts-card">
+        <div class="ts-stat">22</div>
+        <h2>Language editions</h2>
+        <p>Switch interface language from the sidebar or header without leaving your active workspace.</p>
+      </article>
+    </section>
+
+    <section class="panel ts-prose">
+      <h2>Why the Python download helper exists</h2>
+      <p>Static pages cannot fetch media streams directly from YouTube or Instagram due to cross-origin restrictions and platform extraction rules. To support those two link-downloader tools, the repository includes <code>toolspace_server.py</code>, which wraps <code>yt-dlp</code> behind <code>POST /api/download</code> with a 150 MB size limit and automatic multi-file ZIP packaging.</p>
+      <ul>
+        <li><strong>Client-side suite:</strong> runs offline after first load with IndexedDB history stored only in your browser profile.</li>
+        <li><strong>Link downloaders:</strong> require running <code>toolspace_server.py</code> locally or via the Docker deployment.</li>
+        <li><strong>Open source:</strong> inspect the static bundle, Python server, and Dockerfile directly on GitHub.</li>
+      </ul>
+    </section>
+
+    <nav class="links" aria-label="Supporting pages">
+      <a href="/docs/">Documentation →</a>
+      <a href="/privacy/">Privacy Center →</a>
+      <a href="/contact/">Contact &amp; Issues →</a>
+      <a href="https://github.com/infinityxgamer2006-bot/Tool-Space" target="_blank" rel="noopener noreferrer">GitHub Repository →</a>
+    </nav>
+  </main>
+</body>
+</html>

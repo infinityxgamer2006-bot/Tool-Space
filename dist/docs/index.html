@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Docs &amp; Shortcuts | Toolspace</title>
+  <meta name="description" content="Keyboard shortcuts, browser storage details, and instructions for running Toolspace locally or in Docker.">
+  <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/toolspace-download.css?v=1">
+  <link rel="stylesheet" href="/toolspace-download-theme.css?v=2">
+  <style>
+    .ts-section{margin-top:26px}
+    .ts-section h2{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
+    .ts-section p,.ts-section li{color:var(--download-muted);font-size:15px;line-height:1.6}
+    .ts-kbd-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:14px}
+    .ts-kbd-item{border:1px solid var(--download-line);border-radius:12px;padding:14px;background:var(--download-field)}
+    .ts-kbd-item kbd{display:inline-block;padding:3px 8px;border-radius:6px;border:1px solid var(--download-line);background:var(--download-surface);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:700}
+    .ts-kbd-item div{margin-top:8px;font-size:14px;color:var(--download-muted)}
+    pre{margin:12px 0 0;padding:14px 16px;border-radius:12px;border:1px solid var(--download-line);background:var(--download-field);overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.55}
+    code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+  </style>
+  <script>
+    const t=localStorage.getItem('everything-theme');
+    document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">▦</span> TOOLSPACE</a>
+    <a class="back" href="/">← All tools</a>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow">Documentation</p>
+    <h1>Keyboard shortcuts, local storage, and self-hosting.</h1>
+    <p class="intro">Everything needed to navigate Toolspace quickly, manage local browser data, or run the full-stack server with the link downloaders enabled.</p>
+
+    <section class="panel ts-section">
+      <h2>Keyboard shortcuts</h2>
+      <p>Use these global shortcuts from any tool page:</p>
+      <div class="ts-kbd-grid">
+        <div class="ts-kbd-item"><kbd>Ctrl / ⌘ + K</kbd><div>Open the command palette and search all 548+ tools.</div></div>
+        <div class="ts-kbd-item"><kbd>Ctrl / ⌘ + O</kbd><div>Open the file picker and jump directly to matching tools.</div></div>
+        <div class="ts-kbd-item"><kbd>Ctrl / ⌘ + V</kbd><div>Paste text, JSON, images, or URLs from your clipboard.</div></div>
+      </div>
+    </section>
+
+    <section class="panel ts-section">
+      <h2>Running locally with media downloaders</h2>
+      <p>Static hosting serves all 548 client-side tools inside <code>dist/</code>. To also enable <code>POST /api/download</code> for YouTube and Instagram links, run the Python helper server:</p>
+      <pre>python -m pip install -r requirements-toolspace.txt
+python toolspace_server.py 19766</pre>
+      <p style="margin-top:14px">Open <code>http://127.0.0.1:19766/tools/youtube-video-downloader/</code> or <code>http://127.0.0.1:19766/tools/instagram-post-downloader/</code>. Downloads are capped at 150 MB and cleaned up in a temporary directory immediately after streaming.</p>
+    </section>
+
+    <section class="panel ts-section">
+      <h2>Full-stack Docker &amp; Railway deployment</h2>
+      <p>The included <code>Dockerfile</code> packages Python 3.12, Deno 2 (for <code>yt-dlp</code> JS challenges), and <code>ffmpeg</code>, listening on <code>0.0.0.0:$PORT</code> with a <code>/healthz</code> endpoint.</p>
+      <p style="margin-top:10px">If a cloud IP triggers a platform bot check, set <code>YTDLP_COOKIES_B64</code> (base64-encoded Netscape <code>cookies.txt</code>) or <code>YTDLP_PROXY</code> in your environment variables.</p>
+    </section>
+
+    <nav class="links" aria-label="Supporting pages">
+      <a href="/about/">About Toolspace →</a>
+      <a href="/privacy/">Privacy Center →</a>
+      <a href="/contact/">Contact &amp; Issues →</a>
+      <a href="https://github.com/infinityxgamer2006-bot/Tool-Space" target="_blank" rel="noopener noreferrer">GitHub Repository →</a>
+    </nav>
+  </main>
+</body>
+</html>

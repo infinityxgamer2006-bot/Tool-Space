@@ -46,19 +46,37 @@
   if (typeof document === 'undefined') return;
 
   window.addEventListener('click', event => {
-    const link = event.target.closest?.('a[href="/"]');
+    const link = event.target.closest?.('a[href="/"],a[href="/contact/"]');
     if (link && !event.defaultPrevented) event.stopPropagation();
   }, true);
   const target = 'a[href^="' + blocked + '"],a[href*="x.com/arorabuilds"],a[href^="mailto:wickedcroc"],a[href^="mailto:?subject="],a[href*="buymeacoffee.com"]';
   const labels = /\bno server costs\b|vibe coded by|buy me a coffee|sponsor spot available|email wickedcroc|tell me on\b/i;
   const mark = node => { if (node && !node.hasAttribute('data-toolspace-removed')) node.setAttribute('data-toolspace-removed',''); };
   let toolReady = false;
-  const ready = () => setTimeout(() => { toolReady = true; clean(); }, 1200);
+  const ready = () => setTimeout(() => { toolReady = true; clean(); }, 150);
   if (document.readyState === 'complete') ready();
   else window.addEventListener('load', ready, {once:true});
   let entriesPromise;
   let displayedHeading;
   let displayedSlug;
+  function addSupportingNav() {
+    const contactLink = document.querySelector('aside[aria-label="Main navigation"] a[href="/contact/"]');
+    if (!contactLink) return;
+    const container = contactLink.parentElement;
+    if (!container || container.querySelector('#toolspace-about-link')) return;
+    const mkLink = (id, href, label, svgInner) => {
+      const a = document.createElement('a');
+      a.id = id;
+      a.href = href;
+      a.className = contactLink.className;
+      a.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="ts-icon size-[18px] shrink-0" aria-hidden="true">${svgInner}</svg><span class="min-w-0 flex-1 truncate">${label}</span>`;
+      return a;
+    };
+    const about = mkLink('toolspace-about-link', '/about/', 'About', '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path>');
+    const docs = mkLink('toolspace-docs-link', '/docs/', 'Docs', '<path d="M5 4.5h9l5 5V19.5H5z"></path><path d="M14 4.5v5h5"></path><path d="M8.5 13h7"></path><path d="M8.5 16.5h5"></path>');
+    container.insertBefore(about, contactLink);
+    container.insertBefore(docs, contactLink);
+  }
   function addDownloadLinks() {
     const path = location.pathname;
     if (path !== '/' && path !== '/social/') return;
@@ -146,6 +164,7 @@
       void decorateTool();
       void decorateLinks();
       addDownloadLinks();
+      addSupportingNav();
     }
     for (const anchor of document.querySelectorAll(target)) {
       const paragraph = anchor.closest('p');

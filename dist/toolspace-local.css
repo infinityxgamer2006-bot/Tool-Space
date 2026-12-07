@@ -1,3 +1,93 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+}
+
+:root,
+:root:root {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans) !important;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display) !important;
+}
+
+code, pre, kbd, .font-mono {
+  font-family: var(--font-mono) !important;
+}
+
 [data-toolspace-removed],
 a[href^="/__toolspace_removed_contact__"],
 a[href*="x.com/arorabuilds"],
@@ -19,9 +109,7 @@ img[src="/icon.svg"] {
   content: url("/icon.svg?v=3");
 }
 
-a:is([href="/contact"], [href^="/contact/"], [href$="/contact"], [href$="/contact/"]) {
-  display: none !important;
-}
+
 
 :root:root {
   --paper: #ffffff;
@@ -172,7 +260,7 @@ main [style*="background:linear-gradient"] { background: var(--surface-2) !impor
 main [aria-label="Sponsor slots"],
 main [aria-label="Sponsor slots"] + *,
 main :has(> [aria-label="Sponsor slots"]),
-main :is(span, div)[class*="bg-[var(--acid)]"]:has(svg.lucide-users),
+main :is(span, div)[class*="bg-[var(--acid)]"]:has(svg.ts-icon-users),
 main [class*="pointer-events-none"][class*="opacity-[0.09]"] {
   display: none;
 }
@@ -209,7 +297,7 @@ main span:has(> svg):has(+ div > .toolspace-tool-name) {
   display: none;
 }
 
-main span:has(> svg.lucide-users) { display: none !important; }
+main span:has(> svg.ts-icon-users) { display: none !important; }
 .toolspace-original-guide[hidden] { display: none !important; }
 .toolspace-link-icon {
   background-image: var(--toolspace-mark) !important;
@@ -230,9 +318,7 @@ main section.grid:has(> .anim-rise .dropzone) .dropzone {
   width: 100%;
   max-width: none;
 }
-footer:has(> p.leading-none.font-black) > p.font-medium {
-  display: none !important;
-}
+
 
 /* Toolspace interface */
 :root:root {
@@ -672,7 +758,6 @@ footer p.leading-none.font-black {
   }
 }
 
-a:is([href="/privacy"], [href$="/privacy/"]),
 main .grid.items-start.gap-4.border-t-2:has([role="radiogroup"][aria-label="Theme"]) {
   display: none !important;
 }
@@ -702,3 +787,38 @@ main a.card[data-tool] .mt-auto { margin-top: 10px !important; }
 .toolspace-download-card > span:not(.toolspace-download-icon) { color: var(--muted); font-size: 14px; }
 .toolspace-download-card b { color: var(--toolspace-accent); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 @media(max-width:650px) { .toolspace-download-grid { grid-template-columns: 1fr; } .toolspace-download-card { min-height: 110px; } }
+
+.ts-pdf-lead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ts-pdf-lead-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-2);
+}
+.ts-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts-footer-links a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.ts-footer-links a:hover {
+  color: var(--toolspace-accent);
+}
