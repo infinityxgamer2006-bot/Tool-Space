@@ -1,21 +1,21 @@
 <p align="center">
   <a href="https://jellykitsite.github.io/">
-    <img src="https://jellykitsite.github.io/og.png" alt="Jellykit Site — 548+ Free Browser Tools" width="840" />
+    <img src="https://jellykitsite.github.io/og.png" alt="Toolspace — 548+ Free Browser Tools" width="840" />
   </a>
 </p>
 
-<h1 align="center">Jellykit Site</h1>
+<h1 align="center">Toolspace</h1>
 
 <p align="center">
   <strong>548+ free browser tools for images, PDFs, data, code, text, and LaTeX — 100% local, zero uploads, zero tracking, 22 languages.</strong>
 </p>
 
 <p align="center">
-  <a href="https://jellykitsite.github.io/"><strong>🚀 Launch Jellykit Site → jellykitsite.github.io</strong></a>
+  <a href="https://jellykitsite.github.io/"><strong>🚀 Launch Toolspace → jellykitsite.github.io</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://x.com/arorabuilds"><strong>𝕏 Follow @arorabuilds</strong></a>
+  <a href="/__toolspace_removed_contact__"><strong>𝕏 Follow </strong></a>
   &nbsp;·&nbsp;
-  <a href="mailto:wickedcroc@gmail.com?subject=Sponsoring%20Jellykit%20Site"><strong>Sponsor a Spot</strong></a>
+  <a href="/__toolspace_removed_contact__?subject=Sponsoring%20Toolspace"><strong>Sponsor a Spot</strong></a>
 </p>
 
 ---
@@ -42,15 +42,15 @@
 
 ## No Server Costs
 
-I have no server costs, so don't buy me a coffee — follow me on X ([**@arorabuilds**](https://x.com/arorabuilds)) instead!
+I have no server costs, so don't buy me a coffee — follow me on X ([****](/__toolspace_removed_contact__)) instead!
 
 ## Sponsors
 
 Want a sponsor spot in front of **3.0000000+ users**?  
-Email [**wickedcroc@gmail.com**](mailto:wickedcroc@gmail.com?subject=Sponsoring%20Jellykit%20Site) to claim a spot.
+Email [****](/__toolspace_removed_contact__?subject=Sponsoring%20Toolspace) to claim a spot.
 
 ---
 
 <p align="center">
-  Vibe Coded By <strong>Vishal Arora</strong> · <a href="https://x.com/arorabuilds">X @arorabuilds</a> · <a href="mailto:wickedcroc@gmail.com?subject=Jellykit%20Site">wickedcroc@gmail.com</a>
+  Vibe Coded By <strong>Vishal Arora</strong> · <a href="/__toolspace_removed_contact__">X </a> · <a href="/__toolspace_removed_contact__?subject=Toolspace"></a>
 </p>

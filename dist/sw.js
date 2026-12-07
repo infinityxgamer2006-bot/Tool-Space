@@ -1,3 +1,5 @@
+importScripts("/toolspace-local.js?v=22");
+
 const origin = self.location.origin;
 const LOCALE_RE = /^\/(?:zh|ja|es|fr|de|hi|pt|ru|te|ta|pl|nl|kn|vi|id|ur|bho|mai|ko|bn|ar)(?:\/|$)/;
 const LOCALE_TAIL_RE = /^\/(?:zh|ja|es|fr|de|hi|pt|ru|te|ta|pl|nl|kn|vi|id|ur|bho|mai|ko|bn|ar)(\/.*)$/;
@@ -49,5 +51,10 @@ async function serve(path, request) {
   let chunk = await response.blob();
   if (chunk.size !== length) chunk = chunk.slice(start, start + length);
   const body = chunk.stream().pipeThrough(new DecompressionStream("gzip"));
+  if (/^text\/(?:html|plain)\b/.test(mime)) {
+    const page = await new Response(body).text();
+    const transform = mime.startsWith("text/html") ? toolspaceBrand.html : toolspaceBrand.flight;
+    return new Response(transform(page), { headers });
+  }
   return new Response(body, { headers });
 }
