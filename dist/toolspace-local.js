@@ -60,7 +60,7 @@
   let displayedHeading;
   let displayedSlug;
   function addSupportingNav() {
-    const contactLink = document.querySelector('aside[aria-label="Main navigation"] a[href="/contact/"]');
+    const contactLink = document.querySelector('aside[aria-label="Main navigation"] a[href="/settings/"]');
     if (!contactLink) return;
     const container = contactLink.parentElement;
     if (!container || container.querySelector('#toolspace-about-link')) return;
