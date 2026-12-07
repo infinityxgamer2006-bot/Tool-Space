@@ -136,7 +136,8 @@ class Handler(SimpleHTTPRequestHandler):
             media_dir.mkdir()
             options = {
                 "outtmpl": str(media_dir / "%(title).80s-%(id)s.%(ext)s"),
-                "format": "best[ext=mp4][height<=720]/best[height<=720]/best",
+                "format": "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/best[ext=mp4][height<=720]/best[height<=720]/best",
+                "merge_output_format": "mp4",
                 "noplaylist": platform == "youtube",
                 "playlistend": 10,
                 "max_filesize": MAX_BYTES,
@@ -148,7 +149,11 @@ class Handler(SimpleHTTPRequestHandler):
             }
             if proxy := os.environ.get("YTDLP_PROXY", "").strip():
                 options["proxy"] = proxy
-            if cookies_b64 := os.environ.get("YTDLP_COOKIES_B64", "").strip():
+            if cookies_raw := os.environ.get("YTDLP_COOKIES", "").strip():
+                cookies_path = Path(directory) / "cookies.txt"
+                cookies_path.write_text(cookies_raw, encoding="utf-8")
+                options["cookiefile"] = str(cookies_path)
+            elif cookies_b64 := os.environ.get("YTDLP_COOKIES_B64", "").strip():
                 cookies_path = Path(directory) / "cookies.txt"
                 cookies_path.write_bytes(base64.b64decode(cookies_b64))
                 options["cookiefile"] = str(cookies_path)
