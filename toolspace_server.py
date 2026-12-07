@@ -3,12 +3,13 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+import base64
 import json
 import os
 import re
+import sys
 import tempfile
 import zipfile
-import sys
 
 import yt_dlp
 
@@ -86,8 +87,19 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError) as error:
             self.respond_error(400, str(error))
         except Exception as error:
-            self.respond_error(422, "This link could not be downloaded. It may be private, restricted, or temporarily unavailable.")
             print(f"Download failed: {error}", flush=True)
+            self.respond_error(422, self._friendly_download_error(error))
+
+    @staticmethod
+    def _friendly_download_error(error):
+        msg = str(error).lower()
+        if "not a bot" in msg or "sign in to confirm" in msg:
+            return "YouTube blocked this server IP with a bot check. Set YTDLP_COOKIES_B64 or YTDLP_PROXY on the server, or run locally."
+        if "login required" in msg or "cookies" in msg or "rate-limit" in msg:
+            return "This platform requested authentication from the server IP. Set YTDLP_COOKIES_B64 or YTDLP_PROXY on the server."
+        if "js challenge" in msg or "javascript runtime" in msg or "ejs" in msg:
+            return "Video extraction failed due to missing or unsupported server JS runtime."
+        return "This link could not be downloaded. It may be private, restricted, or temporarily unavailable."
 
     def do_OPTIONS(self):
         if self.path != "/api/download":
@@ -120,8 +132,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def download_media(self, url, platform):
         with tempfile.TemporaryDirectory(prefix="toolspace-") as directory:
+            media_dir = Path(directory) / "media"
+            media_dir.mkdir()
             options = {
-                "outtmpl": os.path.join(directory, "%(title).80s-%(id)s.%(ext)s"),
+                "outtmpl": str(media_dir / "%(title).80s-%(id)s.%(ext)s"),
                 "format": "best[ext=mp4][height<=720]/best[height<=720]/best",
                 "noplaylist": platform == "youtube",
                 "playlistend": 10,
@@ -130,11 +144,20 @@ class Handler(SimpleHTTPRequestHandler):
                 "no_warnings": True,
                 "restrictfilenames": True,
                 "socket_timeout": 20,
-                "js_runtimes": {"node": {}},
+                "js_runtimes": {"deno": {}, "node": {}},
             }
+            if proxy := os.environ.get("YTDLP_PROXY", "").strip():
+                options["proxy"] = proxy
+            if cookies_b64 := os.environ.get("YTDLP_COOKIES_B64", "").strip():
+                cookies_path = Path(directory) / "cookies.txt"
+                cookies_path.write_bytes(base64.b64decode(cookies_b64))
+                options["cookiefile"] = str(cookies_path)
+            elif cookies_file := os.environ.get("YTDLP_COOKIES_FILE", "").strip():
+                options["cookiefile"] = cookies_file
+
             with yt_dlp.YoutubeDL(options) as client:
                 client.download([url])
-            files = [file for file in Path(directory).iterdir() if file.is_file() and not file.name.endswith(('.part', '.ytdl'))]
+            files = [file for file in media_dir.iterdir() if file.is_file() and not file.name.endswith(('.part', '.ytdl'))]
             if not files:
                 raise ValueError("No downloadable media was found at this link.")
             if sum(file.stat().st_size for file in files) > MAX_BYTES:
