@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browser tools for PDFs, images, text and data. Your files stay on your device.">
+<title>Toolspace — Browser tools</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header><a class="brand" href="#" aria-label="Toolspace home"><span aria-hidden="true">T</span> Toolspace</a><span class="privacy">Runs on your device</span></header>
+<main>
+<section id="catalog">
+<div class="intro"><h1>Your browser<br>toolbox<span>.</span></h1><p>Format data, fix images, and work with PDFs. Everything you enter stays on this device.</p>
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a tool…" aria-label="Find a tool"><kbd>/</kbd></label></div>
+<nav id="filters" aria-label="Tool categories"></nav>
+<h2 id="catalog-heading">All tools</h2>
+<div id="grid" class="grid"></div>
+<p id="empty" hidden>No tools match your search.</p>
+</section>
+<section id="workspace" hidden>
+<a class="back" href="#">All tools</a>
+<h1 id="tool-title"></h1>
+<p id="tool-description"></p>
+<form id="tool-form"></form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="result" hidden>
+<label for="output">Output</label><textarea id="output" readonly></textarea>
+<img id="preview" alt="Processed image" hidden>
+<div class="actions"><button type="button" id="copy">Copy</button><a id="download" class="button" download>Download</a></div>
+</div>
+</section>
+</main>
+<footer>Toolspace <span>Local file processing</span></footer>
+</body>
+</html>
