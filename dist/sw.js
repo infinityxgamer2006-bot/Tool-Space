@@ -1,5 +1,5 @@
 const prefix = 'toolspace-';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const files = ['./','./index.html','./style.css','./app.js','./tools.mjs','./vendor/pdf-lib.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));

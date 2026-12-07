@@ -91,22 +91,34 @@ textTool('timestamp','Unix Time Converter','Utilities','Convert epoch seconds to
 function fileTool(id, name, group, description, accept, fields, run, multiple = false) {
   items.push({id, name, group, description, files:{accept,multiple}, fields, run});
 }
-async function imageResult(file, format, width, quality) {
+async function imageResult(file, format, width, quality, edit = {}) {
   const bitmap = await createImageBitmap(file);
   try {
-    const target = width ? Number(width) : bitmap.width;
-    const height = Math.max(1, Math.round(target * bitmap.height / bitmap.width));
+    const left = Number(edit.left || 0), top = Number(edit.top || 0);
+    const cropWidth = Number(edit.cropWidth || bitmap.width - left);
+    const cropHeight = Number(edit.cropHeight || bitmap.height - top);
+    if (![left, top, cropWidth, cropHeight].every(Number.isInteger) ||
+        left < 0 || top < 0 || cropWidth < 1 || cropHeight < 1 ||
+        left + cropWidth > bitmap.width || top + cropHeight > bitmap.height)
+      throw new Error('The crop must fit within the source image.');
+    const turn = Number(edit.rotation || 0);
+    const target = width ? Number(width) : cropWidth;
+    const height = Math.max(1, Math.round(target * cropHeight / cropWidth));
     if (!Number.isInteger(target) || target < 1 || target > 8192 || height > 8192 || target * height > 32e6)
       throw new Error('The output must fit within 8,192 pixels per side and 32 megapixels.');
     const canvas = document.createElement('canvas');
-    canvas.width = target;
-    canvas.height = height;
+    const sideways = turn === 90 || turn === 270;
+    canvas.width = sideways ? height : target;
+    canvas.height = sideways ? target : height;
     const context = canvas.getContext('2d');
     if (format === 'JPEG') {
       context.fillStyle = 'white';
-      context.fillRect(0,0,target,height);
+      context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    context.drawImage(bitmap,0,0,target,height);
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate(turn * Math.PI / 180);
+    context.scale(edit.flip === 'Horizontal' ? -1 : 1, edit.flip === 'Vertical' ? -1 : 1);
+    context.drawImage(bitmap, left, top, cropWidth, cropHeight, -target / 2, -height / 2, target, height);
     const type = 'image/' + format.toLowerCase();
     const blob = await new Promise(resolve => canvas.toBlob(resolve,type,quality));
     if (!blob || blob.type !== type) throw new Error('Your browser could not encode this image format.');
@@ -157,5 +169,44 @@ fileTool('pdf-extract','Extract PDF Pages','PDF','Save only the selected pages i
   return Array.from({length:end-start+1}, (_,i) => start+i-1);
 }), 'extracted.pdf'));
 fileTool('pdf-rotate','Rotate PDF','PDF','Rotate every page clockwise.','.pdf,application/pdf',[['angle','Rotation',['90','180','270']]], ({files,angle}) => processPdf(files,null,'rotated.pdf',Number(angle)));
+fileTool('image-crop','Image Crop, Rotate & Flip','Images',
+  'Crop a still image by pixel coordinates, then flip or rotate it. Leave width or height blank to keep the remaining area.',
+  'image/*', [
+    ['left','Left in pixels','number','0'],
+    ['top','Top in pixels','number','0'],
+    ['cropWidth','Crop width in pixels','number'],
+    ['cropHeight','Crop height in pixels','number'],
+    ['rotation','Clockwise rotation',['0','90','180','270']],
+    ['flip','Flip before rotating',['None','Horizontal','Vertical']],
+    modes
+  ], ({files,format,...edit}) => imageResult(files[0],format,null,undefined,edit));
+
+fileTool('images-pdf','Images to PDF','PDF',
+  'Combine JPEG and PNG images into a single PDF, one image per page.',
+  '.jpg,.jpeg,.png,image/jpeg,image/png', [], async ({files}) => {
+    const {PDFDocument} = await pdfLibrary();
+    const pdf = await PDFDocument.create();
+    for (const file of files) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+      const image = await (jpeg ? pdf.embedJpg(bytes) : pdf.embedPng(bytes));
+      const ratio = Math.min(1, 792 / Math.max(image.width, image.height));
+      const width = image.width * ratio, height = image.height * ratio;
+      pdf.addPage([width,height]).drawImage(image,{x:0,y:0,width,height});
+    }
+    return {blob:new Blob([await pdf.save()],{type:'application/pdf'}), name:'images.pdf'};
+  }, true);
+
+fileTool('pdf-organize','Organize PDF','PDF',
+  'Reorder or remove pages before saving a new PDF.',
+  '.pdf,application/pdf', [], ({files,pageOrder}) => {
+    if (!pageOrder?.length) throw new Error('Keep at least one page.');
+    return processPdf(files, () => pageOrder, 'organized.pdf');
+  });
+items.at(-1).loadPageCount = async file => {
+  const {PDFDocument} = await pdfLibrary();
+  return (await PDFDocument.load(await file.arrayBuffer())).getPageCount();
+};
+
 export {items};
 

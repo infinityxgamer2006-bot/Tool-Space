@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const search = $('search');
 const form = $('tool-form');
 let category = 'All';
-let active, resultUrl, latestRun = 0;
+let active, resultUrl, latestRun = 0, pageOrder;
 let favorites = [];
 try {
   const saved = JSON.parse(localStorage.getItem('toolspace-favorites'));
@@ -80,6 +80,87 @@ function clearResult() {
   $('result').hidden = true;
 }
 
+function pageOrganizer(input, list, submit, loadPageCount) {
+  const actions = element('div', '', 'actions');
+  const reset = element('button', 'Reset pages');
+  reset.type = 'button';
+  actions.append(reset);
+  form.append(actions);
+  reset.hidden = true;
+  let pageCount = 0;
+  let pending = 0;
+  let dragged;
+  function render(focusPage) {
+    const rows = pageOrder.map((page,index) => {
+      const row = element('li', 'Page ' + (page + 1), 'page-row');
+      row.draggable = true;
+      row.ondragstart = event => {
+        dragged = index;
+        event.dataTransfer.setData('text/plain', String(page + 1));
+      };
+      row.ondragend = () => { dragged = undefined; };
+      row.ondragover = event => { if (dragged !== undefined) event.preventDefault(); };
+      row.ondrop = event => {
+        if (dragged === undefined) return;
+        event.preventDefault();
+        move(dragged, index);
+        dragged = undefined;
+      };
+      const controls = element('span', '', 'page-controls');
+      for (const [label, action, disabled] of [
+        ['Move up', () => move(index,index-1), index === 0],
+        ['Move down', () => move(index,index+1), index === pageOrder.length - 1],
+        ['Remove', () => { pageOrder.splice(index,1); render(pageOrder[Math.min(index,pageOrder.length-1)]); }, pageOrder.length < 2]
+      ]) {
+        const button = element('button',label);
+        button.type = 'button';
+        button.disabled = disabled;
+        button.setAttribute('aria-label', label + ' page ' + (page + 1));
+        button.onclick = action;
+        controls.append(button);
+      }
+      row.append(controls);
+      return row;
+    });
+    list.hidden = !rows.length;
+    list.replaceChildren(...rows);
+    const focusIndex = pageOrder.indexOf(focusPage);
+    if (focusIndex >= 0) rows[focusIndex].querySelector('button:enabled')?.focus();
+    clearResult();
+  }
+  function move(from,to) {
+    const [page] = pageOrder.splice(from,1);
+    pageOrder.splice(to,0,page);
+    render(page);
+  }
+  reset.onclick = () => {
+    pageOrder = Array.from({length:pageCount}, (_,index) => index);
+    render();
+  };
+  input.onchange = async () => {
+    const request = ++pending;
+    const revision = ++latestRun;
+    pageOrder = [];
+    reset.hidden = true;
+    submit.disabled = true;
+    render();
+    if (!input.files.length) { $('status').textContent = ''; return; }
+    $('status').textContent = 'Reading PDF pages…';
+    try {
+      const count = await loadPageCount(input.files[0]);
+      if (request !== pending || revision !== latestRun) return;
+      if (!count) throw new Error('This PDF has no pages.');
+      pageCount = count;
+      reset.onclick();
+      reset.hidden = false;
+      submit.disabled = false;
+      $('status').textContent = count + ' pages loaded.';
+    } catch(error) {
+      if (request === pending && revision === latestRun) $('status').textContent = error.message;
+    }
+  };
+}
+
 function route() {
   const old = active;
   active = items.find(tool => location.hash === '#tool/' + tool.id);
@@ -99,6 +180,8 @@ function route() {
   $('tool-title').focus();
   $('tool-description').textContent = active.description;
   form.replaceChildren();
+  pageOrder = undefined;
+  let fileInput, fileList;
   if (active.files) {
     const input = addField(['files',active.files.multiple ? 'Files' : 'File','file']);
     input.accept = active.files.accept;
@@ -111,10 +194,17 @@ function route() {
       list.replaceChildren(...Array.from(input.files, file => element('li',file.name)));
     };
     form.append(list);
+    fileInput = input;
+    fileList = list;
   }
   active.fields.forEach(addField);
   form.append(element('button', 'Run tool'));
-  form.lastElementChild.type = 'submit';
+  const submit = form.lastElementChild;
+  submit.type = 'submit';
+  if (active.loadPageCount) {
+    submit.disabled = true;
+    pageOrganizer(fileInput, fileList, submit, active.loadPageCount);
+  }
 }
 
 form.onsubmit = async event => {
@@ -124,12 +214,17 @@ form.onsubmit = async event => {
   const submit = form.querySelector('button[type="submit"]');
   const data = Object.fromEntries(new FormData(form));
   if (tool.files) data.files = Array.from(form.elements.files.files);
+  if (tool.loadPageCount) data.pageOrder = pageOrder?.slice();
   clearResult();
   submit.disabled = true;
   $('status').textContent = 'Processing…';
   try {
     const value = await tool.run(data);
     if (revision !== latestRun) return;
+    if (tool.loadPageCount && data.pageOrder.join() !== pageOrder.join()) {
+      status.textContent = 'Page order changed. Run the tool again.';
+      return;
+    }
     const isText = typeof value === 'string';
     const blob = isText ? new Blob([value],{type:'text/plain;charset=utf-8'}) : value.blob;
     resultUrl = URL.createObjectURL(blob);
@@ -146,7 +241,7 @@ form.onsubmit = async event => {
   } catch (error) {
     if (revision === latestRun) $('status').textContent = error.message || 'The tool could not process this input.';
   } finally {
-    submit.disabled = false;
+    if (revision === latestRun) submit.disabled = false;
   }
 };
 
