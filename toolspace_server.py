@@ -145,6 +145,11 @@ class Handler(SimpleHTTPRequestHandler):
                 "socket_timeout": 20,
                 "js_runtimes": {"deno": {}, "node": {}},
             }
+            if pot_url := os.environ.get("YTDLP_POT_URL", "").strip():
+                options["extractor_args"] = {
+                    "youtubepot-bgutilhttp": {"base_url": [pot_url]},
+                    "youtube": {"player_client": ["mweb", "web", "tv"]},
+                }
             if proxy := os.environ.get("YTDLP_PROXY", "").strip():
                 options["proxy"] = proxy
             if cookies_raw := os.environ.get("YTDLP_COOKIES", "").strip():
