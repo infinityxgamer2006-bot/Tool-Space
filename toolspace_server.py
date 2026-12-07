@@ -93,12 +93,10 @@ class Handler(SimpleHTTPRequestHandler):
     @staticmethod
     def _friendly_download_error(error):
         msg = str(error).lower()
-        if "not a bot" in msg or "sign in to confirm" in msg:
-            return "YouTube blocked this server IP with a bot check. Set YTDLP_COOKIES_B64 or YTDLP_PROXY on the server, or run locally."
-        if "login required" in msg or "cookies" in msg or "rate-limit" in msg:
-            return "This platform requested authentication from the server IP. Set YTDLP_COOKIES_B64 or YTDLP_PROXY on the server."
+        if "not a bot" in msg or "sign in to confirm" in msg or "login required" in msg or "cookies" in msg or "rate-limit" in msg:
+            return "This download was temporarily rate-limited by the platform. Please try again in a few minutes."
         if "js challenge" in msg or "javascript runtime" in msg or "ejs" in msg:
-            return "Video extraction failed due to missing or unsupported server JS runtime."
+            return "Video extraction is temporarily unavailable. Please try again shortly."
         return "This link could not be downloaded. It may be private, restricted, or temporarily unavailable."
 
     def do_OPTIONS(self):
